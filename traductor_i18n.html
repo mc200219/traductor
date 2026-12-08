@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traductor i18n Stardew - Suite Completa (6 Pestañas)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #12161c;
+      color: #f1f5f9;
+    }
+    h1 { font-size: 1.48rem; margin-bottom: 6px; }
+    .nota { color: #94a3b8; font-size: 0.92rem; margin-bottom: 16px; }
+
+    .pestanas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 0;
+      font-size: 0.88rem;
+    }
+    .tab-btn.activa {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    .tab-contenido { display: none; }
+    .tab-contenido.activa { display: block; }
+
+    .panel {
+      background: #1b212b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .fila-controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 15px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secundario { background: #334155; }
+    button.secundario:hover { background: #475569; }
+    button.peligro { background: #991b1b; }
+    button.peligro:hover { background: #b91c1c; }
+    button.exito { background: #15803d; }
+    button.exito:hover { background: #166534; }
+    button.morado { background: #6d28d9; }
+    button.morado:hover { background: #5b21b6; }
+
+    input[type="text"], select {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #0d1117;
+      color: #f1f5f9;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: #0d1117;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      box-sizing: border-box;
+      margin-top: 8px;
+    }
+    .fila-campo {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .chips-exclusiones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      min-height: 42px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      border: 1px solid #475569;
+      background: #14532d;
+      color: #dcfce7;
+      user-select: none;
+    }
+    .chip.inactiva {
+      background: #1e293b;
+      color: #94a3b8;
+      border-color: #334155;
+      text-decoration: line-through;
+    }
+    .chip button.toggle-chip {
+      background: transparent;
+      color: inherit;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .chip button.quitar-chip {
+      background: rgba(0, 0, 0, 0.25);
+      color: #fca5a5;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      margin: 0;
+      line-height: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip button.quitar-chip:hover {
+      background: #991b1b;
+      color: #fff;
+    }
+
+    .barra-wrap {
+      width: 100%;
+      height: 22px;
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .barra-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      transition: width 0.2s ease;
+    }
+    .barra-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+    .estado { margin-top: 8px; color: #38bdf8; font-size: 0.92rem; white-space: pre-line; }
+    .salida {
+      margin-top: 12px;
+      background: #0d1117;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      color: #fde68a;
+    }
+    .enlaces-foro {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .enlaces-foro a {
+      display: inline-block;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      border-radius: 7px;
+      padding: 8px 13px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.88rem;
+    }
+    .enlaces-foro a:hover {
+      background: #2563eb;
+      color: #fff;
+    }
+    .historial-item {
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .historial-meta {
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .manual-texto {
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 16px;
+      line-height: 1.55;
+      font-size: 0.94rem;
+      color: #e2e8f0;
+      white-space: pre-line;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Traductor i18n Stardew Valley</h1>
+  <p class="nota">
+    5 idiomas principales, selección de carpeta de descarga, exclusiones persistentes con interruptor, comparador EN/ES, consulta en foros, reparación asistida, registro local y manual.
+  </p>
+
+  <div class="pestanas">
+    <button type="button" class="tab-btn activa" id="tabBtnTraductor" onclick="cambiarPestana('traductor')">
+      1. Traductor i18n
+    </button>
+    <button type="button" class="tab-btn" id="tabBtnComparador" onclick="cambiarPestana('comparador')">
+      2. Comparador EN/ES
+    </button>
+    <button type="button" class="tab-btn" id="tabBtnForos" onclick="cambiarPestana('foros')">
+      3. Consultar en Foros
+    </button>
+    <button type="button" class="tab-btn" id="tabBtnReparar" onclick="cambiarPestana('reparar')">
+      4. Reparar Errores
+    </button>
+    <button type="button" class="tab-btn" id="tabBtnHistorial" onclick="cambiarPestana('historial')">
+      5. Registro Local
+    </button>
+    <button type="button" class="tab-btn" id="tabBtnManual" onclick="cambiarPestana('manual')">
+      6. Manual / Ayuda
+    </button>
+  </div>
+
+  <!-- PESTAÑA 1: TRADUCTOR -->
+  <div id="tab-traductor" class="tab-contenido activa">
+    <div class="panel">
+      <strong>Cargar archivo, idioma y exclusiones guardadas</strong><br />
+      <input type="file" id="archivoJson" accept=".json,.txt,text/plain,application/json" />
+
+      <div class="fila-controles">
+        <div class="fila-campo" style="margin-top:0; flex:1; min-width:220px;">
+          <label for="idiomaDestino">Idioma destino (5 principales):</label>
+          <select id="idiomaDestino" onchange="sugerirNombrePorIdioma()">
+            <option value="es" selected>Español (es)</option>
+            <option value="pt">Portugués (pt)</option>
+            <option value="fr">Francés (fr)</option>
+            <option value="de">Alemán (de)</option>
+            <option value="it">Italiano (it)</option>
+          </select>
+        </div>
+
+        <div class="fila-campo" style="margin-top:0; flex:1; min-width:220px;">
+          <label for="nombreArchivoSalida">Nombre de descarga:</label>
+          <input type="text" id="nombreArchivoSalida" value="es.json" />
+        </div>
+      </div>
+
+      <div class="fila-controles">
+        <label style="font-size:0.88rem; color:#cbd5e1; cursor:pointer;">
+          <input type="checkbox" id="preguntarCarpeta" checked />
+          Elegir carpeta/ubicación al descargar (si el navegador lo soporta)
+        </label>
+        <label style="font-size:0.88rem; color:#cbd5e1; cursor:pointer;">
+          <input type="checkbox" id="guardarEnHistorialCheck" checked />
+          Guardar traducción en el registro local al descargar/completar
+        </label>
+      </div>
+
+      <div class="fila-campo">
+        <label for="palabrasBloqueadasInput">
+          Palabras, rutas o acciones exactas que NO se deben traducir (separadas por coma — se guardan automáticamente):
+        </label>
+        <input
+          type="text"
+          id="palabrasBloqueadasInput"
+          placeholder="Ej: marriage, divorce, dating, bouquet, mermaid pendant, summit, schedule, dialogue, character, assets, Characters, Portraits"
+        />
+      </div>
+
+      <div>
+        <button type="button" onclick="guardarYAplicarInputExclusiones()">Guardar / Agregar exclusiones</button>
+        <button type="button" class="secundario" onclick="activarTodasExclusiones(true)">Activar todas</button>
+        <button type="button" class="secundario" onclick="activarTodasExclusiones(false)">Desactivar todas</button>
+      </div>
+
+      <div class="fila-campo">
+        <span>Interruptor individual de exclusiones (clic para activar/desactivar sin borrar; <code>×</code> para quitar):</span>
+        <div id="contenedorChipsExclusiones" class="chips-exclusiones"></div>
+      </div>
+
+      <textarea id="jsonOriginal" placeholder="Carga tu archivo del mod o pega aquí su contenido..."></textarea>
+      <button type="button" onclick="prepararTextos(true)">Preparar y detectar progreso</button>
+      <button type="button" class="peligro" onclick="borrarProgresoActual()">Borrar progreso de este archivo</button>
+      <div id="estadoCarga" class="estado"></div>
+    </div>
+
+    <div class="panel">
+      <strong>Traducción de diálogos y progreso</strong>
+
+      <div class="barra-wrap">
+        <div id="barraProgreso" class="barra-fill"></div>
+      </div>
+      <div class="barra-info">
+        <span id="textoContador">0 / 0 diálogos</span>
+        <span id="textoPorcentaje">0%</span>
+      </div>
+
+      <button type="button" id="btnTraducir" onclick="traducirAutomatico()">Traducir / Continuar</button>
+      <button type="button" id="btnPausar" class="secundario" onclick="solicitarPausa()" disabled>Pausar</button>
+      <button type="button" id="btnDescargar" class="exito" onclick="reconstruirYDescargar()">Reconstruir y descargar es.json</button>
+
+      <textarea id="textoTraducido" placeholder="Aquí se muestran las líneas que pasaron el filtro de diálogo..."></textarea>
+      <div id="estadoTraduccion" class="estado"></div>
+    </div>
+
+    <div class="panel">
+      <strong>Vista previa traducida</strong>
+      <textarea id="jsonFinal" readonly placeholder="Aquí aparecerá el archivo final reconstruido..."></textarea>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: COMPARADOR EN/ES -->
+  <div id="tab-comparador" class="tab-contenido">
+    <div class="panel">
+      <strong>Comparador Original (Inglés) vs. Versión Traducida</strong>
+      <p class="nota">
+        Pega el original en inglés y la versión traducida para ver qué cambió de más y armar la lista exacta de exclusiones.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="textoEnComp"><strong>Original en inglés:</strong></label>
+          <textarea id="textoEnComp" placeholder="Pega aquí el original en inglés..."></textarea>
+        </div>
+        <div>
+          <label for="textoEsComp"><strong>Versión traducida:</strong></label>
+          <textarea id="textoEsComp" placeholder="Pega aquí la versión traducida..."></textarea>
+        </div>
+      </div>
+
+      <button type="button" class="exito" id="btnAnalizarComp">Comparar y generar lista</button>
+      <button type="button" id="btnEnviarExclusionesComp">Guardar detectados en exclusiones</button>
+      <button type="button" class="secundario" id="btnCopiarListaComp">Copiar lista final</button>
+
+      <div id="infoAnalisisComp" class="salida">Pega el original en inglés y la versión traducida y pulsa "Comparar y generar lista".</div>
+
+      <div class="fila-campo">
+        <label for="listaFinalComp"><strong>Lista lista para copiar y pegar:</strong></label>
+        <textarea id="listaFinalComp" style="min-height: 75px; color: #86efac;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 3: CONSULTAR EN FOROS -->
+  <div id="tab-foros" class="tab-contenido">
+    <div class="panel">
+      <strong>Consultar Error Complejo en Foros de Stardew / SMAPI</strong>
+      <p class="nota">
+        Pega aquí un error de SMAPI o del mod que sea demasiado complejo o poco común para generar búsquedas rápidas en comunidades de Stardew Valley y SMAPI.
+      </p>
+
+      <div class="fila-campo">
+        <label for="errorForoInput"><strong>Error o log de SMAPI:</strong></label>
+        <textarea id="errorForoInput" placeholder="Pega aquí el mensaje de error o stacktrace de SMAPI..."></textarea>
+      </div>
+
+      <div class="fila-campo">
+        <label for="consultaResumenForo"><strong>Resumen limpio de búsqueda (editable):</strong></label>
+        <input type="text" id="consultaResumenForo" placeholder="Se genera automáticamente al preparar consultas..." />
+      </div>
+
+      <button type="button" onclick="prepararConsultasForo()">Preparar búsqueda de foros</button>
+      <button type="button" class="secundario" onclick="copiarConsultaForo()">Copiar consulta</button>
+
+      <div id="enlacesForos" class="enlaces-foro"></div>
+      <div id="infoForos" class="salida">Pega un error y pulsa "Preparar búsqueda de foros" para abrir consultas en foros oficiales, Reddit o Nexus.</div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 4: REPARAR ERRORES -->
+  <div id="tab-reparar" class="tab-contenido">
+    <div class="panel">
+      <strong>Reparación Asistida de Errores del Mod y Guía para IA</strong>
+      <p class="nota">
+        Analiza errores del JSON o del mod, sugiere cómo repararlos y, si el problema es complejo (código, eventos, condiciones o lógica avanzada), te da consejos y un prompt listo para consultar a una IA.
+      </p>
+
+      <div class="fila-campo">
+        <label for="errorRepararInput"><strong>Error del mod / SMAPI / JSON:</strong></label>
+        <textarea id="errorRepararInput" style="min-height:110px;" placeholder="Pega aquí el error que te aparece..."></textarea>
+      </div>
+
+      <div class="fila-campo">
+        <label for="jsonRepararInput"><strong>Fragmento del JSON o archivo relacionado (opcional):</strong></label>
+        <textarea id="jsonRepararInput" style="min-height:110px;" placeholder="Pega aquí el JSON o fragmento problemático para revisarlo..."></textarea>
+      </div>
+
+      <button type="button" class="exito" onclick="diagnosticarYReparar()">Analizar error y sugerir reparación</button>
+      <button type="button" class="morado" onclick="copiarPromptIa()">Copiar prompt para IA</button>
+
+      <div id="diagnosticoReparacion" class="salida">Pega un error y pulsa "Analizar error y sugerir reparación".</div>
+
+      <div class="fila-campo">
+        <label for="promptIaGenerado"><strong>Prompt listo para pegar en una IA (si el error es complejo):</strong></label>
+        <textarea id="promptIaGenerado" style="min-height:120px; color:#c4b5fd;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 5: REGISTRO LOCAL -->
+  <div id="tab-historial" class="tab-contenido">
+    <div class="panel">
+      <strong>Registro Local de Traducciones (Opcional)</strong>
+      <p class="nota">
+        Guarda localmente en tu navegador un historial de traducciones realizadas para revisarlas, volver a cargarlas o limpiarlas cuando quieras.
+      </p>
+
+      <button type="button" onclick="guardarSnapshotManual()">Registrar traducción actual ahora</button>
+      <button type="button" class="peligro" onclick="limpiarHistorialCompleto()">Borrar todo el registro local</button>
+
+      <div id="listaHistorial"></div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 6: MANUAL DE INSTRUCCIONES -->
+  <div id="tab-manual" class="tab-contenido">
+    <div class="panel">
+      <strong>Manual de Instrucciones</strong>
+      <p class="nota">Guía rápida de uso para la versión experimental comunitaria.</p>
+
+      <button type="button" class="secundario" onclick="copiarManualTexto()">Copiar manual</button>
+      <div id="estadoManual" class="estado"></div>
+
+      <div id="contenidoManual" class="manual-texto"><strong>Advertencia:</strong>
+Esto es una versión experimental creada para traducir mods de Stardew Valley más fácil mientras se espera una versión oficial. Fue hecha con apoyo de IA y un pequeño analizador porque no tengo tiempo de programar todo a mano. Tiene errores y no es perfecta; pide un poco de conocimiento básico en algunos temas, nada complejo, y siempre puedes pedir ayuda a otra IA si te atascas xd. Este proyecto nació para ayudar un poco a la comunidad y resolver un problema que tenía con un mod. Si al menos a alguien le sirve, estaré feliz. Se despide el granjero JC :)
+<em>(Recuerda hacer siempre copia de seguridad de la carpeta del mod antes de reemplazar archivos).</em>
+
+<strong>Recomendación:</strong>
+Usar Visual Studio Code (o el Bloc de notas) para abrir, revisar o copiar tus archivos JSON con comodidad.
+
+<strong>1. Traducción:</strong>
+A) Selecciona el archivo a traducir (de preferencia el de la carpeta i18n, donde suelen estar los diálogos; si no hay uno específico, prueba con otro archivo). Selecciona un archivo a la vez, pulsa "Traducir / Continuar" y, al terminar, haz clic en "Reconstruir y descargar".
+B) En "Palabras, rutas o acciones exactas que NO se deben traducir (separadas por coma - se guardan automáticamente)", pon lo que no quieras que se traduzca. Aunque el traductor intenta proteger rutas y tokens, a veces se escapan ciertas palabras. Dejo algunas como ejemplo: <code>divorce, dialogue, Characters, Portraits</code> [imagen de referencia opcional].
+
+Posdata: Si el archivo que traduces pertenece a la carpeta i18n, debería salir por defecto como <code>es.json</code> (o el idioma que elijas); si es otro archivo del mod, conservará su nombre original para que puedas reemplazarlo fácilmente, aunque también puedes cambiarlo si lo necesitas. Al traducir cualquier archivo, prueba siempre con SMAPI para revisar si salen errores.
+
+<strong>2. Errores de traducción:</strong>
+A) Si al probar la traducción SMAPI marca avisos en amarillo o errores en rojo, ve a la pestaña del comparador. Allí coloca el archivo original (casi siempre en inglés) en su lado y la versión traducida en el otro. Para sacar el texto puedes usar el Bloc de notas o Visual Studio Code y copiarlo. Si tienes el error de SMAPI, pégalo donde corresponda [imagen de referencia o ejemplo opcional]. Al analizar, te dará una lista con puntos clave: si quieres, borra lo que había en "Palabras, rutas o acciones exactas que NO se deben traducir", pega la nueva lista y vuelve a traducir el original en inglés con esas exclusiones activas [imagen de referencia opcional].
+
+<strong>3. Consulta de foros:</strong>
+A) Es una función sencilla para cuando sale un error muy complejo o raro: te ayuda a buscar si alguien ya tuvo el mismo problema en algún foro, ideal cuando ya estás cansado de intentar xd.
+
+<strong>4. Errores propios del mod:</strong>
+A) Es una función experimental pensada para intentar diagnosticar fallos que vienen del propio mod o armar sugerencias/consultas para una IA como Gemini.
+
+<strong>5. Registro local:</strong>
+A) Guarda un registro local de tus traducciones para llevar seguimiento de forma sencilla.</div>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_REGEX = /(\{\{[^{}]+\}\}|\$[a-zA-Z0-9_#]+|#[a-zA-Z0-9_]+|%s|%d|\{\d+\}|@)/g;
+    const VALOR_REGEX = /:\s*"((?:\\.|[^"\\])*)"/g;
+    const PREFIX_CLAVE_STORAGE = "stardew_i18n_v11_";
+    const STORAGE_EXCLUSIONES = "stardew_i18n_exclusiones_v1";
+    const STORAGE_HISTORIAL = "stardew_i18n_historial_v1";
+
+    const EXCLUSIONES_INICIALES = [
+      "marriage", "divorce", "dating", "bouquet", "mermaid pendant",
+      "summit", "schedule", "dialogue", "character", "assets", "Characters", "Portraits"
+    ];
+
+    let exclusionesGuardadas = [];
+    let textoBase = "";
+    let nombreArchivoActual = "es.json";
+    let claveStorage = "";
+    let coincidencias = [];
+    let traducciones = [];
+    let ejecutando = false;
+    let pausaSolicitada = false;
+
+    function cambiarPestana(nombre) {
+      const tabs = ["traductor", "comparador", "foros", "reparar", "historial", "manual"];
+      tabs.forEach((t) => {
+        const activa = t === nombre;
+        document.getElementById(`tab-${t}`).classList.toggle("activa", activa);
+        const btnId = "tabBtn" + t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(btnId).classList.toggle("activa", activa);
+      });
+      if (nombre === "historial") {
+        renderizarHistorial();
+      }
+    }
+
+    function copiarManualTexto() {
+      const texto = document.getElementById("contenidoManual").innerText || "";
+      navigator.clipboard?.writeText(texto).catch(() => {});
+      const temp = document.createElement("textarea");
+      temp.value = texto;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand?.("copy");
+      document.body.removeChild(temp);
+      document.getElementById("estadoManual").textContent = "Manual copiado al portapapeles.";
+    }
+
+    function sugerirNombrePorIdioma() {
+      const lang = document.getElementById("idiomaDestino").value || "es";
+      const inputNombre = document.getElementById("nombreArchivoSalida");
+      const actual = (inputNombre.value || "").trim();
+      if (!actual || /^[a-z]{2}\.json$/i.test(actual)) {
+        inputNombre.value = `${lang}.json`;
+      }
+      actualizarEtiquetaDescarga();
+    }
+
+    function cargarExclusionesPersistentes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_EXCLUSIONES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            exclusionesGuardadas = parsed.filter((x) => x && typeof x.term === "string" && x.term.trim());
+            renderizarChipsExclusiones();
+            sincronizarInputExclusiones();
+            return;
+          }
+        }
+      } catch {}
+
+      exclusionesGuardadas = EXCLUSIONES_INICIALES.map((term) => ({ term, active: true }));
+      guardarExclusionesPersistentes();
+      renderizarChipsExclusiones();
+      sincronizarInputExclusiones();
+    }
+
+    function guardarExclusionesPersistentes() {
+      try {
+        localStorage.setItem(STORAGE_EXCLUSIONES, JSON.stringify(exclusionesGuardadas));
+      } catch {}
+    }
+
+    function sincronizarInputExclusiones() {
+      document.getElementById("palabrasBloqueadasInput").value =
+        exclusionesGuardadas.map((e) => e.term).join(", ");
+    }
+
+    function agregarTerminosExclusiones(terminos, activarPorDefecto = true) {
+      let huboCambios = false;
+      for (const raw of terminos) {
+        const term = String(raw || "").trim();
+        if (!term) continue;
+        const existente = exclusionesGuardadas.find(
+          (e) => e.term.toLowerCase() === term.toLowerCase()
+        );
+        if (!existente) {
+          exclusionesGuardadas.push({ term, active: activarPorDefecto });
+          huboCambios = true;
+        } else if (activarPorDefecto && !existente.active) {
+          existente.active = true;
+          huboCambios = true;
+        }
+      }
+      if (huboCambios) {
+        guardarExclusionesPersistentes();
+        renderizarChipsExclusiones();
+        sincronizarInputExclusiones();
+      }
+    }
+
+    function guardarYAplicarInputExclusiones() {
+      const raw = document.getElementById("palabrasBloqueadasInput").value || "";
+      const partes = raw.split(",").map((s) => s.trim()).filter(Boolean);
+
+      const siguientes = [];
+      for (const p of partes) {
+        const previo = exclusionesGuardadas.find(
+          (e) => e.term.toLowerCase() === p.toLowerCase()
+        );
+        if (previo) {
+          if (!siguientes.some((s) => s.term.toLowerCase() === previo.term.toLowerCase())) {
+            siguientes.push(previo);
+          }
+        } else if (!siguientes.some((s) => s.term.toLowerCase() === p.toLowerCase())) {
+          siguientes.push({ term: p, active: true });
+        }
+      }
+
+      exclusionesGuardadas = siguientes;
+      guardarExclusionesPersistentes();
+      renderizarChipsExclusiones();
+      sincronizarInputExclusiones();
+
+      if (document.getElementById("jsonOriginal").value.trim()) {
+        prepararTextos(true);
+      }
+      document.getElementById("estadoCarga").textContent =
+        `Exclusiones guardadas (${exclusionesGuardadas.filter((e) => e.active).length} activas de ${exclusionesGuardadas.length}).`;
+    }
+
+    function alternarExclusion(index) {
+      if (!exclusionesGuardadas[index]) return;
+      exclusionesGuardadas[index].active = !exclusionesGuardadas[index].active;
+      guardarExclusionesPersistentes();
+      renderizarChipsExclusiones();
+      if (document.getElementById("jsonOriginal").value.trim()) {
+        prepararTextos(true);
+      }
+    }
+
+    function quitarExclusion(index) {
+      if (!exclusionesGuardadas[index]) return;
+      exclusionesGuardadas.splice(index, 1);
+      guardarExclusionesPersistentes();
+      renderizarChipsExclusiones();
+      sincronizarInputExclusiones();
+      if (document.getElementById("jsonOriginal").value.trim()) {
+        prepararTextos(true);
+      }
+    }
+
+    function activarTodasExclusiones(estadoActivo) {
+      exclusionesGuardadas = exclusionesGuardadas.map((e) => ({ ...e, active: estadoActivo }));
+      guardarExclusionesPersistentes();
+      renderizarChipsExclusiones();
+      if (document.getElementById("jsonOriginal").value.trim()) {
+        prepararTextos(true);
+      }
+    }
+
+    function renderizarChipsExclusiones() {
+      const cont = document.getElementById("contenedorChipsExclusiones");
+      cont.innerHTML = "";
+
+      if (exclusionesGuardadas.length === 0) {
+        cont.innerHTML = '<span class="nota" style="margin:0;">Sin exclusiones guardadas. Escribe términos arriba y pulsa "Guardar / Agregar exclusiones".</span>';
+        return;
+      }
+
+      exclusionesGuardadas.forEach((item, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip" + (item.active ? "" : " inactiva");
+
+        const btnToggle = document.createElement("button");
+        btnToggle.type = "button";
+        btnToggle.className = "toggle-chip";
+        btnToggle.title = item.active ? "Activa (clic para desactivar)" : "Desactivada (clic para activar)";
+        btnToggle.textContent = `${item.active ? "✔" : "○"} ${item.term}`;
+        btnToggle.onclick = () => alternarExclusion(idx);
+
+        const btnRemove = document.createElement("button");
+        btnRemove.type = "button";
+        btnRemove.className = "quitar-chip";
+        btnRemove.title = "Eliminar exclusión";
+        btnRemove.textContent = "×";
+        btnRemove.onclick = (ev) => {
+          ev.stopPropagation();
+          quitarExclusion(idx);
+        };
+
+        chip.appendChild(btnToggle);
+        chip.appendChild(btnRemove);
+        cont.appendChild(chip);
+      });
+    }
+
+    function obtenerExclusionesActivas() {
+      return exclusionesGuardadas
+        .filter((e) => e.active)
+        .map((e) => e.term.trim())
+        .filter(Boolean);
+    }
+
+    function actualizarEtiquetaDescarga() {
+      const limpio = (document.getElementById("nombreArchivoSalida").value || "").trim() || "es.json";
+      nombreArchivoActual = limpio;
+      document.getElementById("btnDescargar").textContent = `Reconstruir y descargar ${limpio}`;
+    }
+
+    document.getElementById("nombreArchivoSalida").addEventListener("input", actualizarEtiquetaDescarga);
+
+    function pareceRutaOAsset(texto) {
+      const limpio = texto.trim();
+      if (/^(assets|data|characters|portraits|maps|looseSprites|tilesheets|strings|content)\//i.test(limpio)) {
+        return true;
+      }
+      if (/^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+$/.test(limpio) && !/\s/.test(limpio)) {
+        return true;
+      }
+      return false;
+    }
+
+    function pareceDialogo(textoSinEscapes, bloqueadasActivas) {
+      const limpio = textoSinEscapes.trim();
+      if (!limpio) return false;
+
+      if (pareceRutaOAsset(limpio)) {
+        return false;
+      }
+
+      const lower = limpio.toLowerCase();
+      for (const b of bloqueadasActivas) {
+        const bLower = b.toLowerCase();
+        if (lower === bLower || lower.includes(bLower)) {
+          return false;
+        }
+      }
+
+      const sinTokens = limpio.replace(TOKEN_REGEX, "").trim();
+      if (!sinTokens) return false;
+
+      const tienePuntuacionDialogo = /[.!?…,:;¿¡"“”()]/.test(sinTokens);
+      const tieneTokenDialogo = /(@|\$[bhyu123456789eq]|\{\{)/.test(limpio);
+      const palabras = sinTokens.split(/\s+/).filter(Boolean);
+
+      if (!tienePuntuacionDialogo && !tieneTokenDialogo && palabras.length <= 2) {
+        return false;
+      }
+
+      if (!tienePuntuacionDialogo && !tieneTokenDialogo && palabras.length === 1 && /^[a-z0-9_./-]+$/i.test(sinTokens) && /[_./]/.test(sinTokens)) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function calcularHuella(str) {
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+
+    function actualizarBarra() {
+      const traducibles = coincidencias.filter((c) => c.esDialogo);
+      const total = traducibles.length;
+      const hechas = coincidencias.filter((c, i) => c.esDialogo && typeof traducciones[i] === "string" && traducciones[i].length > 0).length;
+      const pct = total > 0 ? Math.round((hechas / total) * 100) : 0;
+
+      document.getElementById("barraProgreso").style.width = `${pct}%`;
+      document.getElementById("textoContador").textContent = `${hechas} / ${total} diálogos`;
+      document.getElementById("textoPorcentaje").textContent = `${pct}%`;
+    }
+
+    function guardarProgreso() {
+      if (!claveStorage) return;
+      try {
+        localStorage.setItem(claveStorage, JSON.stringify({
+          nombre: nombreArchivoActual,
+          idioma: document.getElementById("idiomaDestino").value,
+          actualizado: Date.now(),
+          traducciones
+        }));
+      } catch (err) {
+        console.warn("No se pudo guardar en localStorage:", err);
+      }
+    }
+
+    function cargarProgreso() {
+      if (!claveStorage) return null;
+      try {
+        const raw = localStorage.getItem(claveStorage);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        return Array.isArray(data.traducciones) ? data.traducciones : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function borrarProgresoActual() {
+      if (!claveStorage) {
+        document.getElementById("estadoCarga").textContent = "Primero carga o prepara un archivo.";
+        return;
+      }
+      localStorage.removeItem(claveStorage);
+      traducciones = coincidencias.map((c) => (c.esDialogo ? "" : c.original));
+      refrescarTextarea();
+      actualizarBarra();
+      document.getElementById("estadoCarga").textContent = `Progreso borrado para ${nombreArchivoActual}.`;
+      document.getElementById("estadoTraduccion").textContent = "";
+    }
+
+    function protegerCadena(texto, bloqueadasActivas) {
+      const tokens = {};
+      let idx = 0;
+
+      let seguro = texto.replace(TOKEN_REGEX, (match) => {
+        const marcador = `TK${idx}XT`;
+        tokens[marcador] = match;
+        idx++;
+        return marcador;
+      });
+
+      for (const palabra of bloqueadasActivas) {
+        if (!palabra) continue;
+        const escapada = palabra.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regexPalabra = new RegExp(`\\b${escapada}\\b`, "gi");
+        seguro = seguro.replace(regexPalabra, (match) => {
+          const marcador = `TK${idx}XT`;
+          tokens[marcador] = match;
+          idx++;
+          return marcador;
+        });
+      }
+
+      return { seguro, tokens };
+    }
+
+    function restaurarCadena(texto, tokens) {
+      let res = texto;
+      for (const [marcador, original] of Object.entries(tokens)) {
+        res = res.replace(new RegExp(marcador, "gi"), original);
+      }
+      return res;
+    }
+
+    function escaparParaJsonString(texto) {
+      const sinEscapesPrevios = texto.replace(/\\"/g, '"');
+      return sinEscapesPrevios.replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
+    }
+
+    function refrescarTextarea() {
+      const lineas = coincidencias.map((item, i) => {
+        if (!item.esDialogo) return item.original;
+        if (typeof traducciones[i] === "string" && traducciones[i].length > 0) {
+          return traducciones[i];
+        }
+        return item.seguro;
+      });
+      document.getElementById("textoTraducido").value = lineas.join("\n");
+    }
+
+    function prepararTextos(conservarProgresoExistente = true) {
+      actualizarEtiquetaDescarga();
+      textoBase = document.getElementById("jsonOriginal").value;
+      const idioma = document.getElementById("idiomaDestino").value;
+      const bloqueadasActivas = obtenerExclusionesActivas();
+      claveStorage = PREFIX_CLAVE_STORAGE + calcularHuella(nombreArchivoActual + "::" + idioma + "::" + bloqueadasActivas.map((x) => x.toLowerCase()).join("|") + "::" + textoBase);
+      coincidencias = [];
+
+      let match;
+      VALOR_REGEX.lastIndex = 0;
+      while ((match = VALOR_REGEX.exec(textoBase)) !== null) {
+        const valorRaw = match[1];
+        const inicio = match.index + match[0].indexOf('"') + 1;
+        const fin = inicio + valorRaw.length;
+        const textoSinEscape = valorRaw.replace(/\\"/g, '"').replace(/\\n/g, " ");
+        const esDialogo = pareceDialogo(textoSinEscape, bloqueadasActivas);
+        const { seguro, tokens } = esDialogo
+          ? protegerCadena(valorRaw, bloqueadasActivas)
+          : { seguro: valorRaw, tokens: {} };
+
+        coincidencias.push({
+          inicio,
+          fin,
+          original: valorRaw,
+          esDialogo,
+          seguro,
+          tokens
+        });
+      }
+
+      const totalDialogos = coincidencias.filter((c) => c.esDialogo).length;
+      const omitidos = coincidencias.length - totalDialogos;
+      const guardado = conservarProgresoExistente ? cargarProgreso() : null;
+
+      if (guardado && guardado.length > 0) {
+        traducciones = guardado.slice(0, coincidencias.length);
+        while (traducciones.length < coincidencias.length) {
+          traducciones.push("");
+        }
+        for (let i = 0; i < coincidencias.length; i++) {
+          if (!coincidencias[i].esDialogo) {
+            traducciones[i] = coincidencias[i].original;
+          }
+        }
+        const hechas = coincidencias.filter((c, i) => c.esDialogo && typeof traducciones[i] === "string" && traducciones[i].length > 0).length;
+        document.getElementById("estadoCarga").textContent =
+          `[${nombreArchivoActual} | ${idioma.toUpperCase()}] ${totalDialogos} diálogos detectados (${omitidos} protegidos/omitidos). Progreso: ${hechas} traducidos.`;
+      } else {
+        traducciones = coincidencias.map((c) => (c.esDialogo ? "" : c.original));
+        document.getElementById("estadoCarga").textContent =
+          `[${nombreArchivoActual} | ${idioma.toUpperCase()}] ${totalDialogos} diálogos detectados (${omitidos} protegidos/omitidos).`;
+      }
+
+      refrescarTextarea();
+      actualizarBarra();
+    }
+
+    document.getElementById("archivoJson").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const lang = document.getElementById("idiomaDestino").value || "es";
+      document.getElementById("nombreArchivoSalida").value = file.name === "default.json" ? `${lang}.json` : file.name;
+      actualizarEtiquetaDescarga();
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("jsonOriginal").value = reader.result;
+        prepararTextos(true);
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    function esperar(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function traducirLineaGoogle(texto, idiomaDestino) {
+      if (!texto.trim()) return texto;
+      const url =
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(idiomaDestino)}&dt=t&q=` +
+        encodeURIComponent(texto);
+
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (!Array.isArray(data) || !Array.isArray(data[0])) return texto;
+      return data[0].map((parte) => (Array.isArray(parte) ? parte[0] : "")).join("");
+    }
+
+    async function traducirConReintentos(texto, idiomaDestino, intentos = 3) {
+      let ultimoError;
+      for (let i = 1; i <= intentos; i++) {
+        try {
+          return await traducirLineaGoogle(texto, idiomaDestino);
+        } catch (err) {
+          ultimoError = err;
+          await esperar(900 * i);
+        }
+      }
+      throw ultimoError;
+    }
+
+    function solicitarPausa() {
+      pausaSolicitada = true;
+      document.getElementById("estadoTraduccion").textContent =
+        "Pausando después de guardar el diálogo actual...";
+    }
+
+    async function traducirAutomatico() {
+      if (ejecutando) return;
+      if (coincidencias.length === 0) prepararTextos(true);
+      if (coincidencias.length === 0) {
+        document.getElementById("estadoTraduccion").textContent = "No se detectaron textos en el archivo.";
+        return;
+      }
+
+      ejecutando = true;
+      pausaSolicitada = false;
+      document.getElementById("btnTraducir").disabled = true;
+      document.getElementById("btnPausar").disabled = false;
+
+      const idiomaDestino = document.getElementById("idiomaDestino").value || "es";
+      const estado = document.getElementById("estadoTraduccion");
+      const totalDialogos = coincidencias.filter((c) => c.esDialogo).length;
+      let contadorDialogo = 0;
+
+      for (let i = 0; i < coincidencias.length; i++) {
+        const item = coincidencias[i];
+
+        if (!item.esDialogo) {
+          traducciones[i] = item.original;
+          continue;
+        }
+
+        contadorDialogo++;
+
+        if (pausaSolicitada) {
+          guardarProgreso();
+          refrescarTextarea();
+          estado.textContent = `Pausado en diálogo ${contadorDialogo} de ${totalDialogos}. Progreso guardado.`;
+          break;
+        }
+
+        if (typeof traducciones[i] === "string" && traducciones[i].length > 0) {
+          continue;
+        }
+
+        estado.textContent = `[${nombreArchivoActual} -> ${idiomaDestino.toUpperCase()}] Traduciendo diálogo ${contadorDialogo} de ${totalDialogos}...`;
+
+        try {
+          const trad = await traducirConReintentos(item.seguro, idiomaDestino, 3);
+          traducciones[i] = trad;
+          guardarProgreso();
+          actualizarBarra();
+
+          if (contadorDialogo % 10 === 0 || i === coincidencias.length - 1) {
+            refrescarTextarea();
+          }
+        } catch (err) {
+          guardarProgreso();
+          refrescarTextarea();
+          actualizarBarra();
+          estado.textContent =
+            `Error en diálogo ${contadorDialogo} (${err.message}). Progreso guardado; pulsa 'Traducir / Continuar' para seguir.`;
+          break;
+        }
+
+        await esperar(240);
+      }
+
+      if (!pausaSolicitada) {
+        const hechas = coincidencias.filter((c, i) => c.esDialogo && typeof traducciones[i] === "string" && traducciones[i].length > 0).length;
+        if (hechas === totalDialogos) {
+          const finalTxt = construirJsonFinal();
+          document.getElementById("jsonFinal").value = finalTxt;
+          estado.textContent = `¡Diálogos completados (${idiomaDestino.toUpperCase()})! Ya puedes descargar ${nombreArchivoActual}.`;
+          if (document.getElementById("guardarEnHistorialCheck").checked) {
+            registrarEnHistorial(finalTxt);
+          }
+        }
+      }
+
+      ejecutando = false;
+      pausaSolicitada = false;
+      document.getElementById("btnTraducir").disabled = false;
+      document.getElementById("btnPausar").disabled = true;
+    }
+
+    function construirJsonFinal() {
+      const lineasTextarea = document.getElementById("textoTraducido").value.split(/\r?\n/);
+      let reconstruido = textoBase;
+
+      for (let i = coincidencias.length - 1; i >= 0; i--) {
+        const item = coincidencias[i];
+
+        if (!item.esDialogo) {
+          reconstruido =
+            reconstruido.slice(0, item.inicio) +
+            item.original +
+            reconstruido.slice(item.fin);
+          continue;
+        }
+
+        const candidata =
+          typeof traducciones[i] === "string" && traducciones[i].length > 0
+            ? traducciones[i]
+            : (lineasTextarea[i] ?? item.seguro);
+
+        const restaurada = restaurarCadena(candidata, item.tokens);
+        const escapada = escaparParaJsonString(restaurada);
+
+        reconstruido =
+          reconstruido.slice(0, item.inicio) +
+          escapada +
+          reconstruido.slice(item.fin);
+      }
+
+      return reconstruido;
+    }
+
+    async function reconstruirYDescargar() {
+      actualizarEtiquetaDescarga();
+      if (coincidencias.length === 0) prepararTextos(true);
+
+      const reconstruido = construirJsonFinal();
+      document.getElementById("jsonFinal").value = reconstruido;
+
+      const preguntarCarpeta = document.getElementById("preguntarCarpeta").checked;
+      let guardadoConSelector = false;
+
+      if (preguntarCarpeta && typeof window.showSaveFilePicker === "function") {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: nombreArchivoActual,
+            types: [{
+              description: "Archivo JSON",
+              accept: { "application/json": [".json"] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(reconstruido);
+          await writable.close();
+          guardadoConSelector = true;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            document.getElementById("estadoTraduccion").textContent = "Guardado cancelado por el usuario.";
+            return;
+          }
+        }
+      }
+
+      if (!guardadoConSelector) {
+        const blob = new Blob([reconstruido], { type: "application/json;charset=utf-8" });
+        const enlace = document.createElement("a");
+        enlace.href = URL.createObjectURL(blob);
+        enlace.download = nombreArchivoActual;
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      }
+
+      if (document.getElementById("guardarEnHistorialCheck").checked) {
+        registrarEnHistorial(reconstruido);
+      }
+
+      document.getElementById("estadoTraduccion").textContent =
+        guardadoConSelector
+          ? `Archivo ${nombreArchivoActual} guardado en la ubicación elegida.`
+          : `Archivo ${nombreArchivoActual} descargado en tu carpeta de descargas.`;
+    }
+
+    // --- PESTAÑA 2: COMPARADOR EN/ES ---
+    function limpiarListaUnica(arr) {
+      const out = [];
+      const seen = new Set();
+      for (const item of arr) {
+        const t = String(item || "").trim();
+        if (!t) continue;
+        const k = t.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push(t);
+        }
+      }
+      return out;
+    }
+
+    function extraerValores(textoJson) {
+      const lista = [];
+      const regex = /:\s*"((?:\\.|[^"\\])*)"/g;
+      let m;
+      while ((m = regex.exec(textoJson)) !== null) {
+        lista.push(m[1]);
+      }
+      return lista;
+    }
+
+    function ejecutarAnalisisComparador() {
+      const enText = document.getElementById("textoEnComp").value || "";
+      const esText = document.getElementById("textoEsComp").value || "";
+      const info = document.getElementById("infoAnalisisComp");
+      const listaFinalEl = document.getElementById("listaFinalComp");
+
+      const actuales = exclusionesGuardadas.map((e) => e.term);
+      const detectados = [];
+      const detalles = [];
+
+      if (enText.trim() && esText.trim()) {
+        const valsEn = extraerValores(enText);
+        const valsEs = extraerValores(esText);
+        const usarJsonValores = valsEn.length > 0 && valsEs.length > 0;
+
+        const itemsEn = usarJsonValores ? valsEn : enText.split(/\r?\n/);
+        const itemsEs = usarJsonValores ? valsEs : esText.split(/\r?\n/);
+        const total = Math.max(itemsEn.length, itemsEs.length);
+        let diffCount = 0;
+
+        for (let i = 0; i < total; i++) {
+          const a = String(itemsEn[i] || "").trim();
+          const b = String(itemsEs[i] || "").trim();
+          if (!a || a === b) continue;
+
+          const sinTokens = a.replace(TOKEN_REGEX, "").trim();
+          const palabras = sinTokens.split(/\s+/).filter(Boolean);
+          const tieneSignos = /[.!?…,:;¿¡]/.test(sinTokens);
+
+          if ((!tieneSignos && palabras.length <= 3 && sinTokens.length > 0) || pareceRutaOAsset(a)) {
+            detectados.push(sinTokens || a);
+          }
+
+          const rutasLinea = a.match(/[A-Za-z0-9_.-]+(?:[/\\][A-Za-z0-9_.-]+)+/g) || [];
+          for (const rl of rutasLinea) {
+            detectados.push(rl.replace(/\\/g, "/"));
+          }
+
+          if (diffCount < 15) {
+            detalles.push(`Elemento ${i + 1}:\n  EN: ${a}\n  ES: ${b}`);
+          }
+          diffCount++;
+        }
+
+        detalles.unshift(`Diferencias encontradas: ${diffCount}`);
+      }
+
+      const nuevos = limpiarListaUnica(detectados).filter(
+        (item) => !actuales.some((a) => a.toLowerCase() === item.toLowerCase())
+      );
+      const combinada = limpiarListaUnica([...actuales, ...nuevos]);
+      listaFinalEl.value = combinada.join(", ");
+
+      info.textContent =
+        `Nuevos detectados (${nuevos.length}): ${nuevos.length ? nuevos.join(", ") : "ninguno"}\n` +
+        `Total en lista final: ${combinada.length}\n\n` +
+        (detalles.length ? detalles.join("\n\n") : "Pega ambos textos para comparar diferencias.");
+    }
+
+    document.getElementById("btnAnalizarComp").addEventListener("click", ejecutarAnalisisComparador);
+
+    document.getElementById("btnEnviarExclusionesComp").addEventListener("click", function () {
+      const textoLista = document.getElementById("listaFinalComp").value || "";
+      if (!textoLista.trim()) ejecutarAnalisisComparador();
+      const partes = (document.getElementById("listaFinalComp").value || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      agregarTerminosExclusiones(partes, true);
+      if (document.getElementById("jsonOriginal").value.trim()) {
+        prepararTextos(true);
+      }
+      document.getElementById("infoAnalisisComp").textContent +=
+        "\n\n[Guardado en tus exclusiones persistentes]";
+    });
+
+    document.getElementById("btnCopiarListaComp").addEventListener("click", function () {
+      const el = document.getElementById("listaFinalComp");
+      if (!el.value.trim()) ejecutarAnalisisComparador();
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      document.execCommand?.("copy");
+      document.getElementById("infoAnalisisComp").textContent += "\n\n[Copiado al portapapeles]";
+    });
+
+    // --- PESTAÑA 3: CONSULTAR EN FOROS ---
+    function prepararConsultasForo() {
+      const errRaw = (document.getElementById("errorForoInput").value || "").trim();
+      const info = document.getElementById("infoForos");
+      const contEnlaces = document.getElementById("enlacesForos");
+      const inputConsulta = document.getElementById("consultaResumenForo");
+
+      if (!errRaw) {
+        info.textContent = "Pega primero el mensaje de error de SMAPI o del mod.";
+        contEnlaces.innerHTML = "";
+        return;
+      }
+
+      const lineasLimpias = errRaw
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^\[[^\]]+\]\s*/g, "").trim())
+        .filter((l) => l && !/^\s*at\s+/i.test(l));
+
+      const baseConsulta = (inputConsulta.value || "").trim() ||
+        (lineasLimpias[0] || errRaw).slice(0, 120);
+
+      inputConsulta.value = baseConsulta;
+      const q = encodeURIComponent(`Stardew Valley SMAPI ${baseConsulta}`);
+      const qReddit = encodeURIComponent(`site:reddit.com SMAPI ${baseConsulta}`);
+      const qForums = encodeURIComponent(`site:forums.stardewvalley.net SMAPI ${baseConsulta}`);
+      const qNexus = encodeURIComponent(`site:nexusmods.com/stardewvalley ${baseConsulta}`);
+
+      contEnlaces.innerHTML = `
+        <a href="https://www.google.com/search?q=${qForums}" target="_blank" rel="noopener">Foros Oficiales Stardew</a>
+        <a href="https://www.google.com/search?q=${qReddit}" target="_blank" rel="noopener">Reddit (SMAPI / Mods)</a>
+        <a href="https://www.google.com/search?q=${qNexus}" target="_blank" rel="noopener">Nexus Mods</a>
+        <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Búsqueda General SMAPI</a>
+      `;
+
+      info.textContent =
+        `Consultas listas para: "${baseConsulta}"\n` +
+        `Consejo: si el error es muy largo, deja solo el mensaje principal (sin rutas locales de tu PC ni líneas largas de stacktrace) y haz clic en cualquiera de los botones de arriba.`;
+    }
+
+    function copiarConsultaForo() {
+      const el = document.getElementById("consultaResumenForo");
+      if (!el.value.trim()) prepararConsultasForo();
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      document.execCommand?.("copy");
+      document.getElementById("infoForos").textContent += "\n\n[Consulta copiada al portapapeles]";
+    }
+
+    // --- PESTAÑA 4: REPARAR ERRORES ---
+    function diagnosticarYReparar() {
+      const errText = (document.getElementById("errorRepararInput").value || "").trim();
+      const jsonText = (document.getElementById("jsonRepararInput").value || "").trim();
+      const diag = document.getElementById("diagnosticoReparacion");
+      const promptArea = document.getElementById("promptIaGenerado");
+
+      if (!errText && !jsonText) {
+        diag.textContent = "Pega un error o un fragmento de JSON para analizar.";
+        return;
+      }
+
+      const sugerencias = [];
+      let esComplejo = false;
+
+      if (jsonText) {
+        try {
+          JSON.parse(jsonText);
+          sugerencias.push("JSON válido: la sintaxis de llaves, comas y comillas está correcta.");
+        } catch (e) {
+          sugerencias.push(`Error de sintaxis JSON detectado (${e.message}): revisa comas sobrantes/faltantes, comillas sin escapar (\\") o saltos de línea dentro de cadenas.`);
+        }
+      }
+
+      if (/assets\/|portrait|character|sprite|tilesheet|file not found|could not load/i.test(errText)) {
+        sugerencias.push("Ruta o recurso faltante/alterado: asegúrate de que las rutas como assets/Characters/Portraits/... no se traduzcan ni cambien mayúsculas/minúsculas.");
+      }
+
+      if (/token|\{\{.*\}\}|@|\$[0-9a-zA-Z]+/i.test(errText)) {
+        sugerencias.push("Posible token roto o mal cerrado: verifica que {{...}}, @ o variables del juego conserven su escritura exacta.");
+      }
+
+      if (/marriage|divorce|schedule|event|condition|action|nullreference|exception|c#|patcher|harmony|manifest/i.test(errText)) {
+        esComplejo = true;
+        sugerencias.push("Error complejo (lógica del mod, eventos, horarios, condiciones o código): no basta con excluir una palabra; revisa el archivo original en inglés del mod y el orden de carga.");
+      }
+
+      if (sugerencias.length === 0) {
+        esComplejo = true;
+        sugerencias.push("No se detectó un patrón simple automático: revisa el log completo de SMAPI alrededor del error y compara con el archivo original.");
+      }
+
+      if (esComplejo) {
+        sugerencias.push(
+          "Consejo para consultar una IA: pega el error exacto de SMAPI, indica qué mod y qué archivo traducías, incluye el fragmento del JSON antes/después de traducir y pide explícitamente qué línea o estructura ajustar sin inventar claves del mod."
+        );
+      }
+
+      diag.textContent =
+        `Nivel estimado: ${esComplejo ? "COMPLEJO (recomendable apoyo de IA o revisión de estructura del mod)" : "REPARABLE CON AJUSTE DE TEXTO/RUTA/JSON"}\n\n` +
+        `Sugerencias:\n- ${sugerencias.join("\n- ")}`;
+
+      promptArea.value =
+        `Estoy traduciendo un mod de Stardew Valley y me apareció este error:\n` +
+        `${errText || "(sin mensaje de error pegado)"}\n\n` +
+        `Idioma destino: ${document.getElementById("idiomaDestino").value || "es"}.\n` +
+        `Exclusiones activas: ${obtenerExclusionesActivas().join(", ") || "ninguna"}.\n` +
+        (jsonText ? `Fragmento JSON relacionado:\n${jsonText.slice(0, 1800)}\n\n` : "") +
+        `Explícame qué está causando el error, cómo repararlo de forma segura sin romper mecánicas ni tokens del mod, y muéstrame la corrección exacta.`;
+    }
+
+    function copiarPromptIa() {
+      const el = document.getElementById("promptIaGenerado");
+      if (!el.value.trim()) diagnosticarYReparar();
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      document.execCommand?.("copy");
+      document.getElementById("diagnosticoReparacion").textContent += "\n\n[Prompt para IA copiado al portapapeles]";
+    }
+
+    // --- PESTAÑA 5: REGISTRO LOCAL ---
+    function obtenerHistorial() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HISTORIAL);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarHistorial(arr) {
+      try {
+        localStorage.setItem(STORAGE_HISTORIAL, JSON.stringify(arr.slice(0, 25)));
+      } catch {}
+    }
+
+    function registrarEnHistorial(contenidoFinal) {
+      const idioma = document.getElementById("idiomaDestino").value || "es";
+      const traducibles = coincidencias.filter((c) => c.esDialogo);
+      const hechas = coincidencias.filter((c, i) => c.esDialogo && typeof traducciones[i] === "string" && traducciones[i].length > 0).length;
+
+      const entrada = {
+        id: Date.now().toString(36),
+        archivo: nombreArchivoActual,
+        idioma,
+        fecha: new Date().toLocaleString(),
+        hechas,
+        total: traducibles.length,
+        original: textoBase,
+        traducido: contenidoFinal || document.getElementById("jsonFinal").value || document.getElementById("textoTraducido").value
+      };
+
+      const actual = obtenerHistorial();
+      actual.unshift(entrada);
+      guardarHistorial(actual);
+    }
+
+    function guardarSnapshotManual() {
+      if (!textoBase && !document.getElementById("textoTraducido").value.trim()) {
+        alert("Primero carga o prepara un archivo en la pestaña 1.");
+        return;
+      }
+      const finalTxt = document.getElementById("jsonFinal").value || construirJsonFinal();
+      registrarEnHistorial(finalTxt);
+      renderizarHistorial();
+    }
+
+    function cargarDesdeHistorial(id) {
+      const item = obtenerHistorial().find((x) => x.id === id);
+      if (!item) return;
+
+      if (item.idioma) {
+        document.getElementById("idiomaDestino").value = item.idioma;
+      }
+      document.getElementById("nombreArchivoSalida").value = item.archivo || "es.json";
+      actualizarEtiquetaDescarga();
+      document.getElementById("jsonOriginal").value = item.original || "";
+      document.getElementById("jsonFinal").value = item.traducido || "";
+      prepararTextos(true);
+      cambiarPestana("traductor");
+    }
+
+    function eliminarEntradaHistorial(id) {
+      const filtrada = obtenerHistorial().filter((x) => x.id !== id);
+      guardarHistorial(filtrada);
+      renderizarHistorial();
+    }
+
+    function limpiarHistorialCompleto() {
+      localStorage.removeItem(STORAGE_HISTORIAL);
+      renderizarHistorial();
+    }
+
+    function renderizarHistorial() {
+      const cont = document.getElementById("listaHistorial");
+      const items = obtenerHistorial();
+      cont.innerHTML = "";
+
+      if (items.length === 0) {
+        cont.innerHTML = '<div class="salida">Aún no hay traducciones guardadas en el registro local.</div>';
+        return;
+      }
+
+      items.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "historial-item";
+
+        const meta = document.createElement("div");
+        meta.className = "historial-meta";
+        meta.innerHTML =
+          `<strong>${item.archivo}</strong> — Idioma: <code>${String(item.idioma || "es").toUpperCase()}</code> — ` +
+          `Diálogos: <code>${item.hechas}/${item.total}</code><br />` +
+          `<span class="nota" style="margin:0;">${item.fecha}</span>`;
+
+        const acciones = document.createElement("div");
+
+        const btnCargar = document.createElement("button");
+        btnCargar.type = "button";
+        btnCargar.textContent = "Cargar en traductor";
+        btnCargar.onclick = () => cargarDesdeHistorial(item.id);
+
+        const btnBorrar = document.createElement("button");
+        btnBorrar.type = "button";
+        btnBorrar.className = "peligro";
+        btnBorrar.textContent = "Eliminar";
+        btnBorrar.onclick = () => eliminarEntradaHistorial(item.id);
+
+        acciones.appendChild(btnCargar);
+        acciones.appendChild(btnBorrar);
+        div.appendChild(meta);
+        div.appendChild(acciones);
+        cont.appendChild(div);
+      });
+    }
+
+    cargarExclusionesPersistentes();
+    actualizarEtiquetaDescarga();
+  </script>
+</body>
+</html>
